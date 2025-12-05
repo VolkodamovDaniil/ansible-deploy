@@ -1,0 +1,35 @@
+---
+- name: Deploy application
+  hosts: all
+  become: yes
+  
+  tasks:
+    - name: Install Java
+      yum:
+        name: java-11-openjdk
+        state: present
+    
+    - name: Copy application JAR
+      copy:
+        src: /tmp/myapp.jar
+        dest: /opt/myapp.jar
+        
+    - name: Create systemd service
+      copy:
+        content: |
+          [Unit]
+          Description=My Application
+          
+          [Service]
+          ExecStart=/usr/bin/java -jar /opt/myapp.jar
+          User=root
+          
+          [Install]
+          WantedBy=multi-user.target
+        dest: /etc/systemd/system/myapp.service
+        
+    - name: Start application
+      systemd:
+        name: myapp
+        state: started
+        enabled: yes
